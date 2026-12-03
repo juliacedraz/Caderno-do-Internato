@@ -145,43 +145,48 @@
             <!-- Barra Lateral de Especialidades -->
             <aside class="w-full md:w-64 bg-white rounded-xl shadow-sm border border-blush-100 p-4 flex flex-col md:h-[calc(100vh-115px)] md:sticky md:top-4 shrink-0">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-blush-600 mb-3 px-2">Especialidades</h3>
-                <nav class="flex md:flex-col overflow-x-auto md:overflow-y-auto custom-scrollbar gap-1.5 md:space-y-1 pb-2 md:pb-0" id="specialties-nav">
-                    <!-- Preenchido via JS -->
-                </nav>
+                <nav class="flex md:flex-col overflow-x-auto md:overflow-y-auto custom-scrollbar gap-1.5 md:space-y-1 pb-2 md:pb-0" id="specialties-nav"></nav>
+
+                <div class="mt-4 pt-4 border-t border-blush-100 hidden md:block">
+                    <h4 class="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2 px-2">Palavras-Chave Rápidas</h4>
+                    <div id="sidebar-keywords" class="flex flex-wrap gap-1.5 px-1 max-h-44 overflow-y-auto custom-scrollbar"></div>
+                </div>
             </aside>
 
             <!-- Área Principal -->
-            <main class="flex-1 bg-white rounded-xl shadow-sm border border-blush-100 p-4 md:p-6 flex flex-col min-h-[520px]">
+            <main class="flex-1 bg-white rounded-xl shadow-sm border border-blush-100 p-4 md:p-6 flex flex-col min-h-[540px]">
                 <!-- Abas + Busca -->
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-gray-100 pb-4 mb-4">
-                    <div class="flex items-center gap-2 overflow-x-auto pb-1 lg:pb-0" id="tabs-nav">
-                        <!-- Preenchido via JS -->
-                    </div>
+                    <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="tabs-nav"></div>
                     <div class="relative w-full lg:w-64">
                         <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="search-input" oninput="renderNotes()" placeholder="Buscar conduta, tema..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-blush-400">
+                        <input type="text" id="search-input" oninput="renderNotes()" placeholder="Buscar termo, CID, palavra-chave..." class="w-full pl-8 pr-3 py-1.5 text-xs border border-gray-200 rounded-lg focus:outline-none focus:border-blush-400">
                     </div>
                 </div>
 
-                <!-- Título da seção ativa -->
-                <div class="flex items-center justify-between mb-4">
+                <!-- Título da seção ativa + filtro por palavra-chave -->
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div>
                         <h2 id="current-section-title" class="text-base font-bold text-gray-800">Ginecologia & Obstetrícia • Roteiros</h2>
                         <p id="current-section-count" class="text-xs text-gray-400">0 anotações</p>
                     </div>
+                    <div id="active-keyword-banner" class="hidden items-center gap-2 bg-blush-50 border border-blush-200 text-blush-700 text-xs px-3 py-1.5 rounded-full">
+                        <span>Conectado pela palavra-chave: <strong id="active-keyword-label"></strong></span>
+                        <button type="button" onclick="clearKeywordFilter()" class="hover:text-blush-900 font-bold" title="Limpar filtro">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <!-- Lista de Cards -->
-                <div id="notes-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto custom-scrollbar flex-1 pr-1 content-start">
-                    <!-- Preenchido via JS -->
-                </div>
+                <div id="notes-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 overflow-y-auto custom-scrollbar flex-1 pr-1 content-start"></div>
             </main>
         </div>
     </div>
 
-    <!-- Modal: Criar / Editar Anotação -->
+    <!-- Modal: Criar / Editar Anotação (Campos específicos por tipo) -->
     <div id="note-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 border border-blush-100 max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 border border-blush-100 max-h-[92vh] overflow-y-auto custom-scrollbar">
             <div class="flex items-center justify-between border-b border-gray-100 pb-3 mb-4">
                 <h3 id="note-modal-title" class="serif text-xl font-bold text-gray-800">Nova Anotação</h3>
                 <button type="button" onclick="closeNoteModal()" class="text-gray-400 hover:text-gray-600 p-1">
@@ -198,24 +203,166 @@
                         <select id="note-specialty" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500 bg-white"></select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-gray-600 mb-1">Categoria / Aba</label>
-                        <select id="note-tab" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500 bg-white"></select>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Tipo / Aba</label>
+                        <select id="note-tab" onchange="handleFormTabChange()" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500 bg-white"></select>
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Título da Conduta / Tema</label>
-                    <input type="text" id="note-title" required placeholder="Ex.: Pré-eclâmpsia grave / Sulfato de magnésio" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500">
+                <!-- Campos específicos de ROTEIRO -->
+                <div id="fields-roteiro" class="space-y-3 border-t border-blush-100 pt-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Tema / Título do Roteiro *</label>
+                            <input type="text" id="rot-titulo" placeholder="Ex.: Pré-eclâmpsia grave / Asma na emergência" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">CID</label>
+                            <input type="text" id="rot-cid" placeholder="Ex.: O14.1 / J45.9" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Pontos Principais</label>
+                        <textarea id="rot-pontos" rows="3" placeholder="Critérios diagnósticos, conduta inicial, sinais de gravidade..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:border-blush-500"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Escalas (quando aplicáveis)</label>
+                        <input type="text" id="rot-escalas" placeholder="Ex.: CURB-65, Glasgow, Bishop, qSOFA, Wells..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">O que Não Deixar de Perguntar</label>
+                        <textarea id="rot-perguntar" rows="2" placeholder="Anamnese dirigida, red flags, uso de fármacos/substâncias, DUM/obstétrica..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:border-blush-500"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Atualizações</label>
+                        <textarea id="rot-atualizacoes" rows="2" placeholder="Mudanças recentes em diretrizes ou protocolos do internato..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:border-blush-500"></textarea>
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Resumo Curto (aparece no card)</label>
-                    <input type="text" id="note-summary" required placeholder="Resumo rápido para consulta de plantão..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500">
+                <!-- Campos específicos de PRESCRIÇÃO -->
+                <div id="fields-prescricao" class="hidden space-y-3 border-t border-blush-100 pt-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Nome da Medicação *</label>
+                            <input type="text" id="presc-nome" placeholder="Ex.: Sulfato de magnésio 50% / Amoxicilina" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Classe Farmacológica</label>
+                            <input type="text" id="presc-classe" placeholder="Ex.: Anticonvulsivante / Penicilina" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Qual Doença / Indicação Usar</label>
+                        <input type="text" id="presc-doenca" placeholder="Ex.: Pré-eclâmpsia grave, eclâmpsia; OMA bacteriana..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Posologia / Dose</label>
+                            <input type="text" id="presc-posologia" placeholder="Ex.: Ataque 4g IV + Manutenção 1-2g/h" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Aprazamento / Via</label>
+                            <input type="text" id="presc-aprazamento" placeholder="Ex.: 8/8h VO por 7 dias / IV contínuo" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Contraindicação</label>
+                            <textarea id="presc-contraindicacao" rows="2" placeholder="Bloqueio AV, insuficiência renal grave, alergia..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:border-blush-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Efeitos Adversos</label>
+                            <textarea id="presc-adversos" rows="2" placeholder="Rubor facial, hipotensão, náuseas, diarreia..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:border-blush-500"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Orientação ao Paciente / Equipe</label>
+                            <textarea id="presc-orientacao" rows="2" placeholder="Tomar com alimentos, concluir ciclo, monitorar FR/reflexos..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:border-blush-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Interação Medicamentosa</label>
+                            <textarea id="presc-interacao" rows="2" placeholder="Bloqueadores de canais de cálcio, aminoglicosídeos..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:border-blush-500"></textarea>
+                        </div>
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-xs font-semibold text-gray-600 mb-1">Conteúdo Completo / Prescrição / SOAP</label>
-                    <textarea id="note-content" rows="7" required placeholder="Escreva o passo a passo, doses, critérios diagnósticos ou evolução..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500 font-mono text-xs md:text-sm"></textarea>
+                <!-- Campos específicos de LAUDO -->
+                <div id="fields-laudo" class="hidden space-y-3 border-t border-blush-100 pt-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Exame Realizado *</label>
+                        <input type="text" id="laudo-exame" placeholder="Ex.: Ultrassonografia obstétrica morfológica / TC de tórax / ECG" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Resultado / Laudo Descritivo *</label>
+                        <textarea id="laudo-resultado" rows="4" placeholder="Achados principais, medidas, conclusão e impressão diagnóstica..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:border-blush-500"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Anexar Imagem do Exame / Laudo</label>
+                        <input type="file" id="laudo-imagem-file" accept="image/*" onchange="handleLaudoImage(event)" class="block w-full text-xs text-gray-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blush-50 file:text-blush-700 hover:file:bg-blush-100">
+                        <div id="laudo-imagem-preview-wrap" class="hidden mt-2 relative inline-block">
+                            <img id="laudo-imagem-preview" src="" alt="Prévia do laudo" class="max-h-40 rounded-lg border border-blush-200 object-contain">
+                            <button type="button" onclick="clearLaudoImage()" class="mt-1 text-xs text-red-600 hover:underline block">Remover imagem</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Campos específicos de EVOLUÇÕES (SOAP) -->
+                <div id="fields-soap" class="hidden space-y-3 border-t border-blush-100 pt-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Dados do Paciente (identificação, leito/UBS, DIH/IG)</label>
+                        <input type="text" id="soap-paciente" placeholder="Ex.: Paciente feminina, 28a, 3ª DIH, Enfermaria GO • Caso SUA" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-blush-700 mb-1">S — Subjetivo</label>
+                            <textarea id="soap-s" rows="3" placeholder="Queixas, relatos, evolução dos sintomas..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:border-blush-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-blush-700 mb-1">O — Objetivo</label>
+                            <textarea id="soap-o" rows="3" placeholder="Sinais vitais, exame físico geral e específico..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:border-blush-500"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-blush-700 mb-1">A — Avaliação</label>
+                            <textarea id="soap-a" rows="3" placeholder="Hipóteses diagnósticas, análise do quadro, CID..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:border-blush-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-blush-700 mb-1">P — Plano</label>
+                            <textarea id="soap-p" rows="3" placeholder="Conduta geral, metas, retornos ou encaminhamentos..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:border-blush-500"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Prescrições do Caso</label>
+                            <textarea id="soap-prescricoes" rows="2" placeholder="Medicações em uso ou prescritas na evolução..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:border-blush-500"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-600 mb-1">Exames (solicitados / resultados)</label>
+                            <textarea id="soap-exames" rows="2" placeholder="Laboratório, imagem, culturas, monitorização..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm focus:outline-none focus:border-blush-500"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Campo comum: Palavras-Chave que conectam aos outros -->
+                <div class="border-t border-blush-100 pt-3">
+                    <label class="block text-xs font-semibold text-gray-600 mb-1">
+                        Palavras-Chave (separe por vírgula para conectar notas entre abas e especialidades)
+                    </label>
+                    <input type="text" id="note-keywords" placeholder="Ex.: SUA, sangramento uterino, emergência, anemia" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500">
                 </div>
 
                 <div class="flex justify-end gap-2 pt-2">
@@ -228,9 +375,9 @@
         </div>
     </div>
 
-    <!-- Modal: Visualizar Anotação -->
+    <!-- Modal: Visualizar Anotação + Notas Conectadas -->
     <div id="view-modal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 border border-blush-100 max-h-[90vh] overflow-y-auto custom-scrollbar">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full p-6 border border-blush-100 max-h-[92vh] overflow-y-auto custom-scrollbar">
             <div class="flex items-start justify-between gap-4 border-b border-gray-100 pb-3 mb-4">
                 <div>
                     <div class="flex items-center gap-2 mb-1">
@@ -244,8 +391,22 @@
                 </button>
             </div>
 
-            <p id="view-summary" class="text-sm font-medium text-gray-700 bg-blush-50/70 border border-blush-100 rounded-xl p-3 mb-4"></p>
-            <div id="view-content" class="text-sm text-gray-700 whitespace-pre-line leading-relaxed mb-6"></div>
+            <div id="view-body" class="space-y-3 text-sm text-gray-700 mb-5"></div>
+
+            <div id="view-image-wrap" class="hidden mb-5">
+                <p class="text-xs font-semibold text-gray-600 mb-1.5">Imagem anexada:</p>
+                <img id="view-image" src="" alt="Imagem anexada ao laudo" class="max-h-80 w-full object-contain rounded-xl border border-blush-100 bg-blush-50/30 p-2">
+            </div>
+
+            <div class="mb-5">
+                <p class="text-xs font-semibold text-gray-600 mb-2">Palavras-chave (toque para ver notas conectadas):</p>
+                <div id="view-keywords" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div id="view-connected-wrap" class="hidden mb-5 bg-blush-50/60 border border-blush-100 rounded-xl p-3.5">
+                <p class="text-xs font-bold text-blush-700 mb-2">Outras anotações conectadas por palavra-chave:</p>
+                <div id="view-connected-list" class="space-y-1.5"></div>
+            </div>
 
             <div class="flex items-center justify-between pt-3 border-t border-gray-100">
                 <button type="button" id="view-delete-btn" class="text-xs text-red-600 hover:bg-red-50 px-3 py-2 rounded-lg font-medium transition">
@@ -321,13 +482,13 @@
         } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
-  apiKey: "AIzaSyCu-ASI9ql-oHr5lYMrdJi9kQMNehLzcDQ",
-  authDomain: "caderno-de-internato.firebaseapp.com",
-  projectId: "caderno-de-internato",
-  storageBucket: "caderno-de-internato.firebasestorage.app",
-  messagingSenderId: "616913750146",
-  appId: "1:616913750146:web:46fe3e12fa116c92a14c9b"
-};
+            apiKey: "AIzaSyCu-AS19ql-oHr5lYMrdJi9kQMNehLzcDQ",
+            authDomain: "caderno-de-internato.firebaseapp.com",
+            projectId: "caderno-de-internato",
+            storageBucket: "caderno-de-internato.firebasestorage.app",
+            messagingSenderId: "616913750146",
+            appId: "1:616913750146:web:46fe3e12fa116c92a14c9b"
+        };
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
@@ -346,34 +507,67 @@
 
         const DEFAULT_NOTES = [
             {
-                id: "seed-sua-go",
+                id: "seed-sua-roteiro",
                 specialty: "go",
                 tab: "Roteiros",
                 title: "Conduta no Sangramento Uterino Anormal (SUA)",
-                summary: "Protocolo de investigação inicial, exames laboratoriais e conduta medicamentosa no atendimento de emergência...",
-                content: "1. Avaliar estabilidade hemodinâmica e volume do sangramento.\n2. Descartar gestação (beta-hCG) e causas anatômicas/iatrogênicas.\n3. Solicitar hemograma completo, coagulograma e tipagem sanguínea.\n4. Se sangramento agudo intenso sem contraindicação: estrogênio conjugado ou progestagênio em altas doses conforme protocolo do serviço, associando antifibrinolítico se indicado."
+                cid: "N93.9",
+                pontos: "1. Estabilização hemodinâmica e avaliação de perda sanguínea.\n2. Descartar gestação (beta-hCG) e causas estruturais/iatrogênicas.\n3. Hemograma, coagulograma e tipagem sanguínea.",
+                escalas: "FIGO / PALM-COEIN (classificação etiológica)",
+                perguntar: "DUM, padrão menstrual prévio, uso de ACO/DIU/anticoagulantes, sinais de anemia ou instabilidade.",
+                atualizacoes: "Priorizar manejo hormonal ou antifibrinolítico conforme protocolo institucional.",
+                keywords: ["SUA", "sangramento uterino", "emergência"],
+                updatedAt: 1733240000001
             },
             {
-                id: "seed-pre-eclampsia",
+                id: "seed-sua-prescricao",
                 specialty: "go",
                 tab: "Prescrições",
-                title: "Sulfato de Magnésio (Esquema Zuspan / Sibai)",
-                summary: "Prevenção e tratamento de crises convulsivas em pré-eclâmpsia grave / eclâmpsia.",
-                content: "• Ataque: Sulfato de Magnésio 50% (4 g IV lento em 15–20 min, diluído).\n• Manutenção: 1 a 2 g/h em bomba de infusão contínua por 24h após o parto ou última crise.\n• Monitorar: Reflexo patelar presente, FR ≥ 12 irpm e diurese ≥ 25–30 mL/h. Antídoto: Gluconato de cálcio 10% (1 g IV lento)."
+                title: "Ácido Tranexâmico (SUA agudo)",
+                classe: "Antifibrinolítico",
+                doenca: "Sangramento uterino anormal agudo / hipermenorreia",
+                posologia: "500 mg a 1 g",
+                aprazamento: "8/8h VO ou IV lento por até 5 dias",
+                contraindicacao: "Coagulação intravascular ativa, histórico de tromboembolismo ativo",
+                adversos: "Náuseas, vômitos, diarreia, tontura leve",
+                orientacao: "Infundir lentamente se IV; orientar retorno imediato se sinais de alarme.",
+                interacao: "Risco aumentado com complexos de fator IX ou estrogênios em altas doses",
+                keywords: ["SUA", "sangramento uterino", "emergência"],
+                updatedAt: 1733240000002
             },
             {
-                id: "seed-soap-exemplo",
-                specialty: "cm",
+                id: "seed-sua-laudo",
+                specialty: "go",
+                tab: "Laudos",
+                title: "Ultrassonografia Pélvica Transvaginal",
+                exame: "USG Pélvica Transvaginal",
+                resultado: "Útero em anteversoflexão, volume normal, endométrio homogêneo trilaminar de 7 mm; ovários sem alterações focais relevantes; sem líquido livre em fundo de saco.",
+                imageData: "",
+                keywords: ["SUA", "sangramento uterino"],
+                updatedAt: 1733240000003
+            },
+            {
+                id: "seed-sua-soap",
+                specialty: "go",
                 tab: "Evoluções (SOAP)",
-                title: "Modelo de Evolução Clínica (SOAP)",
-                summary: "Estrutura prática para evolução diária em enfermaria e ambulatório.",
-                content: "S: Queixas atuais, padrão de sono/eliminações, dor ou sintomas associados nas últimas 24h.\nO: BEG, LOTE, corado, hidratado, acianótico, anictérico. Sinais vitais; ACV / AR / Abdome / Extremidades.\nA: Hipóteses diagnósticas principais e evolução clínica do dia.\nP: Condutas mantidas ou ajustadas, exames solicitados e orientações."
+                title: "Evolução — Paciente com SUA em investigação",
+                paciente: "Paciente feminina, 32a, 1º atendimento, Enfermaria/Emergência GO",
+                s: "Refere sangramento vaginal aumentado há 4 dias, com coágulos e tontura leve aos esforços.",
+                o: "BEG, LOTE, hipocorada (+/4+), hidratada. PA 112x70 mmHg, FC 88 bpm, FR 16 irpm. Abdome flácido, indolor; especular sem lesões grosseiras.",
+                a: "Sangramento uterino anormal agudo (SUA) a esclarecer (N93.9), anemia leve a investigar.",
+                p: "Manter monitorização hemodinâmica, aguardar hemograma/beta-hCG, alinhar conduta medicamentosa e seguimento ambulatorial.",
+                prescricoes: "Ácido tranexâmico conforme prescrição; reposição de ferro se indicada após exames.",
+                exames: "Hemograma completo, beta-hCG qualitativo/quantitativo, coagulograma, USG transvaginal.",
+                keywords: ["SUA", "sangramento uterino", "emergência"],
+                updatedAt: 1733240000004
             }
         ];
 
         let currentUser = null;
         let currentSpecialty = "go";
         let currentTab = "Roteiros";
+        let activeKeyword = "";
+        let currentLaudoImage = "";
         let notes = [];
         let unsubscribeNotes = null;
 
@@ -484,7 +678,7 @@
             closePhotoModal();
         };
 
-        // Navegação
+        // Navegação e palavras-chave
         function renderNavigation() {
             const specNav = document.getElementById("specialties-nav");
             specNav.innerHTML = SPECIALTIES.map((sp) => {
@@ -504,7 +698,7 @@
                 const active = tab === currentTab;
                 return `
                     <button type="button" onclick="selectTab('${tab}')"
-                        class="px-4 py-2 rounded-lg text-xs md:text-sm font-semibold whitespace-nowrap transition ${
+                        class="px-3.5 py-2 rounded-lg text-xs md:text-sm font-semibold whitespace-nowrap transition ${
                             active ? "bg-blush-600 text-white shadow-sm" : "text-gray-600 hover:bg-blush-50"
                         }">
                         ${tab}
@@ -514,7 +708,64 @@
 
             const specObj = SPECIALTIES.find((s) => s.id === currentSpecialty);
             document.getElementById("current-section-title").textContent = `${specObj.label} • ${currentTab}`;
+            renderSidebarKeywords();
         }
+
+        function getAllKeywords() {
+            const map = new Map();
+            notes.forEach((n) => {
+                (n.keywords || []).forEach((kw) => {
+                    const clean = kw.trim();
+                    if (!clean) return;
+                    const key = clean.toLowerCase();
+                    if (!map.has(key)) map.set(key, clean);
+                });
+            });
+            return Array.from(map.values()).sort((a, b) => a.localeCompare(b, "pt-BR"));
+        }
+
+        function renderSidebarKeywords() {
+            const box = document.getElementById("sidebar-keywords");
+            if (!box) return;
+            const kws = getAllKeywords();
+            if (kws.length === 0) {
+                box.innerHTML = `<span class="text-[11px] text-gray-400 px-1">Nenhuma palavra-chave ainda</span>`;
+                return;
+            }
+            box.innerHTML = kws.map((kw) => {
+                const isSelected = activeKeyword.toLowerCase() === kw.toLowerCase();
+                return `
+                    <button type="button" onclick="filterByKeyword('${escapeJs(kw)}')"
+                        class="text-[11px] px-2.5 py-1 rounded-full border transition ${
+                            isSelected
+                                ? "bg-blush-600 text-white border-blush-600 font-semibold"
+                                : "bg-blush-50 text-blush-700 border-blush-100 hover:bg-blush-100"
+                        }">
+                        #${escapeHtml(kw)}
+                    </button>
+                `;
+            }).join("");
+        }
+
+        window.filterByKeyword = (kw) => {
+            activeKeyword = kw;
+            closeViewModal();
+            const banner = document.getElementById("active-keyword-banner");
+            document.getElementById("active-keyword-label").textContent = `#${kw}`;
+            banner.classList.remove("hidden");
+            banner.classList.add("flex");
+            renderSidebarKeywords();
+            renderNotes();
+        };
+
+        window.clearKeywordFilter = () => {
+            activeKeyword = "";
+            const banner = document.getElementById("active-keyword-banner");
+            banner.classList.add("hidden");
+            banner.classList.remove("flex");
+            renderSidebarKeywords();
+            renderNotes();
+        };
 
         window.selectSpecialty = (id) => {
             currentSpecialty = id;
@@ -529,34 +780,36 @@
         };
 
         function getLocalNotes() {
-            const raw = localStorage.getItem(`caderno_notes_${currentUser?.uid || "guest"}`);
+            const raw = localStorage.getItem(`caderno_notes_v2_${currentUser?.uid || "guest"}`);
             if (!raw) {
-                localStorage.setItem(`caderno_notes_${currentUser?.uid || "guest"}`, JSON.stringify(DEFAULT_NOTES));
+                localStorage.setItem(`caderno_notes_v2_${currentUser?.uid || "guest"}`, JSON.stringify(DEFAULT_NOTES));
                 return [...DEFAULT_NOTES];
             }
             return JSON.parse(raw);
         }
 
         function saveLocalNotes(list) {
-            localStorage.setItem(`caderno_notes_${currentUser?.uid || "guest"}`, JSON.stringify(list));
+            localStorage.setItem(`caderno_notes_v2_${currentUser?.uid || "guest"}`, JSON.stringify(list));
         }
 
         function subscribeToNotes(uid) {
             notes = getLocalNotes();
+            renderNavigation();
             renderNotes();
 
             try {
-                const userNotesCol = collection(db, "users", uid, "notes");
+                const userNotesCol = collection(db, "users", uid, "notes_v2");
                 unsubscribeNotes = onSnapshot(userNotesCol, (snapshot) => {
                     if (snapshot.empty && notes.length > 0) {
                         notes.forEach((item) => {
-                            setDoc(doc(db, "users", uid, "notes", item.id), item).catch(() => {});
+                            setDoc(doc(db, "users", uid, "notes_v2", item.id), item).catch(() => {});
                         });
                     } else if (!snapshot.empty) {
                         const cloudNotes = [];
                         snapshot.forEach((d) => cloudNotes.push({ id: d.id, ...d.data() }));
                         notes = cloudNotes;
                         saveLocalNotes(notes);
+                        renderSidebarKeywords();
                         renderNotes();
                     }
                     document.getElementById("sync-status").textContent = "• Nuvem ativa";
@@ -568,62 +821,127 @@
             }
         }
 
+        function getNotePreviewText(note) {
+            if (note.tab === "Roteiros") {
+                return note.pontos || note.perguntar || note.cid || "Roteiro clínico";
+            }
+            if (note.tab === "Prescrições") {
+                return [note.doenca, note.posologia, note.aprazamento].filter(Boolean).join(" • ") || "Prescrição médica";
+            }
+            if (note.tab === "Laudos") {
+                return note.resultado || note.exame || "Laudo de exame";
+            }
+            if (note.tab === "Evoluções (SOAP)") {
+                return note.paciente || note.a || note.s || "Evolução SOAP";
+            }
+            return "";
+        }
+
         window.renderNotes = () => {
             const query = (document.getElementById("search-input")?.value || "").toLowerCase().trim();
             const specObj = SPECIALTIES.find((s) => s.id === currentSpecialty);
 
             const filtered = notes.filter((n) => {
-                const matchSpec = n.specialty === currentSpecialty;
-                const matchTab = n.tab === currentTab;
-                const matchQuery = !query ||
-                    (n.title || "").toLowerCase().includes(query) ||
-                    (n.summary || "").toLowerCase().includes(query) ||
-                    (n.content || "").toLowerCase().includes(query);
-                return matchSpec && matchTab && matchQuery;
+                const kwList = (n.keywords || []).map((k) => k.toLowerCase());
+                const matchesKeyword = activeKeyword
+                    ? kwList.includes(activeKeyword.toLowerCase())
+                    : (n.specialty === currentSpecialty && n.tab === currentTab);
+
+                const searchableText = [
+                    n.title, n.cid, n.pontos, n.escalas, n.perguntar, n.atualizacoes,
+                    n.classe, n.doenca, n.posologia, n.aprazamento, n.contraindicacao, n.adversos, n.orientacao, n.interacao,
+                    n.exame, n.resultado,
+                    n.paciente, n.s, n.o, n.a, n.p, n.prescricoes, n.exames,
+                    ...(n.keywords || [])
+                ].join(" ").toLowerCase();
+
+                const matchesQuery = !query || searchableText.includes(query);
+                return matchesKeyword && matchesQuery;
             });
 
-            document.getElementById("current-section-count").textContent =
-                `${filtered.length} ${filtered.length === 1 ? "anotação" : "anotações"}`;
+            document.getElementById("current-section-count").textContent = activeKeyword
+                ? `${filtered.length} ${filtered.length === 1 ? "nota conectada" : "notas conectadas"} em todas as abas`
+                : `${filtered.length} ${filtered.length === 1 ? "anotação" : "anotações"}`;
 
             const container = document.getElementById("notes-container");
             if (filtered.length === 0) {
                 container.innerHTML = `
                     <div class="col-span-full border-2 border-dashed border-blush-100 rounded-2xl p-8 text-center">
-                        <p class="text-sm font-medium text-gray-600 mb-1">Nenhuma anotação em ${specObj.label} (${currentTab})</p>
-                        <p class="text-xs text-gray-400 mb-4">Adicione protocolos, prescrições ou evoluções para consultar no plantão.</p>
+                        <p class="text-sm font-medium text-gray-600 mb-1">Nenhuma anotação encontrada</p>
+                        <p class="text-xs text-gray-400 mb-4">Crie uma nova anotação para ${specObj.label} em ${currentTab}.</p>
                         <button type="button" onclick="openNoteModal()" class="text-xs bg-blush-600 hover:bg-blush-700 text-white px-4 py-2 rounded-lg font-semibold transition">
-                            <i class="fa-solid fa-plus mr-1"></i> Criar primeira anotação
+                            <i class="fa-solid fa-plus mr-1"></i> Criar anotação
                         </button>
                     </div>
                 `;
                 return;
             }
 
-            container.innerHTML = filtered.map((note) => `
-                <article onclick="openViewModal('${note.id}')" class="cursor-pointer border border-blush-100 rounded-xl p-4 bg-white shadow-sm hover:shadow-md hover:border-blush-200 transition flex flex-col justify-between">
-                    <div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-xs font-semibold text-blush-600 bg-blush-50 px-2.5 py-1 rounded-md">${specObj.badge}</span>
-                            <span class="text-[11px] text-gray-400">${note.tab}</span>
+            container.innerHTML = filtered.map((note) => {
+                const noteSpec = SPECIALTIES.find((s) => s.id === note.specialty) || { badge: "MED", label: "Medicina" };
+                const preview = getNotePreviewText(note);
+                const kwsHtml = (note.keywords || []).slice(0, 4).map((kw) =>
+                    `<span class="text-[10px] bg-blush-50 text-blush-700 px-2 py-0.5 rounded-full">#${escapeHtml(kw)}</span>`
+                ).join("");
+
+                return `
+                    <article onclick="openViewModal('${note.id}')" class="cursor-pointer border border-blush-100 rounded-xl p-4 bg-white shadow-sm hover:shadow-md hover:border-blush-200 transition flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-semibold text-blush-600 bg-blush-50 px-2.5 py-1 rounded-md">${noteSpec.badge}</span>
+                                <span class="text-[11px] font-medium text-gray-500">${escapeHtml(note.tab)}</span>
+                            </div>
+                            <h4 class="font-bold text-gray-800 mt-2.5 text-sm md:text-base">${escapeHtml(note.title)}</h4>
+                            <p class="text-xs text-gray-500 mt-1 line-clamp-2">${escapeHtml(preview)}</p>
                         </div>
-                        <h4 class="font-bold text-gray-800 mt-2.5 text-sm md:text-base">${escapeHtml(note.title)}</h4>
-                        <p class="text-xs text-gray-500 mt-1 line-clamp-2">${escapeHtml(note.summary)}</p>
-                    </div>
-                    <div class="mt-3 pt-2 border-t border-gray-50 flex justify-between items-center text-[11px] text-blush-600 font-medium">
-                        <span>Abrir conduta</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </div>
-                </article>
-            `).join("");
+                        <div class="mt-3 pt-2.5 border-t border-gray-50 flex items-center justify-between gap-2">
+                            <div class="flex flex-wrap gap-1">${kwsHtml}</div>
+                            <span class="text-[11px] text-blush-600 font-semibold shrink-0">Abrir <i class="fa-solid fa-arrow-right ml-0.5"></i></span>
+                        </div>
+                    </article>
+                `;
+            }).join("");
         };
 
         function escapeHtml(str = "") {
-            return str
+            return String(str)
                 .replaceAll("&", "&amp;")
                 .replaceAll("<", "&lt;")
                 .replaceAll(">", "&gt;")
                 .replaceAll('"', "&quot;");
         }
+
+        function escapeJs(str = "") {
+            return String(str).replaceAll("\\", "\\\\").replaceAll("'", "\\'");
+        }
+
+        // Formulário dinâmico por tipo de aba
+        window.handleFormTabChange = () => {
+            const tab = document.getElementById("note-tab").value;
+            document.getElementById("fields-roteiro").classList.toggle("hidden", tab !== "Roteiros");
+            document.getElementById("fields-prescricao").classList.toggle("hidden", tab !== "Prescrições");
+            document.getElementById("fields-laudo").classList.toggle("hidden", tab !== "Laudos");
+            document.getElementById("fields-soap").classList.toggle("hidden", tab !== "Evoluções (SOAP)");
+        };
+
+        window.handleLaudoImage = (event) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                currentLaudoImage = reader.result;
+                document.getElementById("laudo-imagem-preview").src = currentLaudoImage;
+                document.getElementById("laudo-imagem-preview-wrap").classList.remove("hidden");
+            };
+            reader.readAsDataURL(file);
+        };
+
+        window.clearLaudoImage = () => {
+            currentLaudoImage = "";
+            document.getElementById("laudo-imagem-file").value = "";
+            document.getElementById("laudo-imagem-preview").src = "";
+            document.getElementById("laudo-imagem-preview-wrap").classList.add("hidden");
+        };
 
         function populateModalSelects(selectedSpec = currentSpecialty, selectedTab = currentTab) {
             document.getElementById("note-specialty").innerHTML = SPECIALTIES.map((s) =>
@@ -635,18 +953,70 @@
             ).join("");
         }
 
+        function clearAllFormFields() {
+            ["rot-titulo", "rot-cid", "rot-pontos", "rot-escalas", "rot-perguntar", "rot-atualizacoes",
+             "presc-nome", "presc-classe", "presc-doenca", "presc-posologia", "presc-aprazamento",
+             "presc-contraindicacao", "presc-adversos", "presc-orientacao", "presc-interacao",
+             "laudo-exame", "laudo-resultado",
+             "soap-paciente", "soap-s", "soap-o", "soap-a", "soap-p", "soap-prescricoes", "soap-exames",
+             "note-keywords"].forEach((id) => {
+                const el = document.getElementById(id);
+                if (el) el.value = "";
+            });
+            clearLaudoImage();
+        }
+
         window.openNoteModal = (existingNote = null) => {
             closeViewModal();
-            populateModalSelects(
-                existingNote ? existingNote.specialty : currentSpecialty,
-                existingNote ? existingNote.tab : currentTab
-            );
+            clearAllFormFields();
 
-            document.getElementById("note-modal-title").textContent = existingNote ? "Editar Anotação" : "Nova Anotação";
+            const targetSpec = existingNote ? existingNote.specialty : currentSpecialty;
+            const targetTab = existingNote ? existingNote.tab : currentTab;
+            populateModalSelects(targetSpec, targetTab);
+            handleFormTabChange();
+
+            document.getElementById("note-modal-title").textContent = existingNote ? "Editar Anotação" : `Nova Anotação • ${targetTab}`;
             document.getElementById("note-id").value = existingNote ? existingNote.id : "";
-            document.getElementById("note-title").value = existingNote ? existingNote.title : "";
-            document.getElementById("note-summary").value = existingNote ? existingNote.summary : "";
-            document.getElementById("note-content").value = existingNote ? existingNote.content : "";
+
+            if (existingNote) {
+                document.getElementById("note-keywords").value = (existingNote.keywords || []).join(", ");
+
+                if (targetTab === "Roteiros") {
+                    document.getElementById("rot-titulo").value = existingNote.title || "";
+                    document.getElementById("rot-cid").value = existingNote.cid || "";
+                    document.getElementById("rot-pontos").value = existingNote.pontos || "";
+                    document.getElementById("rot-escalas").value = existingNote.escalas || "";
+                    document.getElementById("rot-perguntar").value = existingNote.perguntar || "";
+                    document.getElementById("rot-atualizacoes").value = existingNote.atualizacoes || "";
+                } else if (targetTab === "Prescrições") {
+                    document.getElementById("presc-nome").value = existingNote.title || "";
+                    document.getElementById("presc-classe").value = existingNote.classe || "";
+                    document.getElementById("presc-doenca").value = existingNote.doenca || "";
+                    document.getElementById("presc-posologia").value = existingNote.posologia || "";
+                    document.getElementById("presc-aprazamento").value = existingNote.aprazamento || "";
+                    document.getElementById("presc-contraindicacao").value = existingNote.contraindicacao || "";
+                    document.getElementById("presc-adversos").value = existingNote.adversos || "";
+                    document.getElementById("presc-orientacao").value = existingNote.orientacao || "";
+                    document.getElementById("presc-interacao").value = existingNote.interacao || "";
+                } else if (targetTab === "Laudos") {
+                    document.getElementById("laudo-exame").value = existingNote.exame || existingNote.title || "";
+                    document.getElementById("laudo-resultado").value = existingNote.resultado || "";
+                    if (existingNote.imageData) {
+                        currentLaudoImage = existingNote.imageData;
+                        document.getElementById("laudo-imagem-preview").src = currentLaudoImage;
+                        document.getElementById("laudo-imagem-preview-wrap").classList.remove("hidden");
+                    }
+                } else if (targetTab === "Evoluções (SOAP)") {
+                    document.getElementById("soap-paciente").value = existingNote.paciente || "";
+                    document.getElementById("soap-s").value = existingNote.s || "";
+                    document.getElementById("soap-o").value = existingNote.o || "";
+                    document.getElementById("soap-a").value = existingNote.a || existingNote.title || "";
+                    document.getElementById("soap-p").value = existingNote.p || "";
+                    document.getElementById("soap-prescricoes").value = existingNote.prescricoes || "";
+                    document.getElementById("soap-exames").value = existingNote.exames || "";
+                }
+            }
+
             document.getElementById("note-modal").classList.remove("hidden");
         };
 
@@ -659,11 +1029,74 @@
             const id = document.getElementById("note-id").value || `note-${Date.now()}`;
             const specialty = document.getElementById("note-specialty").value;
             const tab = document.getElementById("note-tab").value;
-            const title = document.getElementById("note-title").value.trim();
-            const summary = document.getElementById("note-summary").value.trim();
-            const content = document.getElementById("note-content").value.trim();
+            const keywords = document.getElementById("note-keywords").value
+                .split(",")
+                .map((k) => k.trim())
+                .filter(Boolean);
 
-            const payload = { id, specialty, tab, title, summary, content, updatedAt: Date.now() };
+            let payload = {
+                id,
+                specialty,
+                tab,
+                keywords,
+                updatedAt: Date.now()
+            };
+
+            if (tab === "Roteiros") {
+                const title = document.getElementById("rot-titulo").value.trim();
+                if (!title) return alert("Preencha o tema/título do roteiro.");
+                payload = {
+                    ...payload,
+                    title,
+                    cid: document.getElementById("rot-cid").value.trim(),
+                    pontos: document.getElementById("rot-pontos").value.trim(),
+                    escalas: document.getElementById("rot-escalas").value.trim(),
+                    perguntar: document.getElementById("rot-perguntar").value.trim(),
+                    atualizacoes: document.getElementById("rot-atualizacoes").value.trim()
+                };
+            } else if (tab === "Prescrições") {
+                const title = document.getElementById("presc-nome").value.trim();
+                if (!title) return alert("Preencha o nome da medicação.");
+                payload = {
+                    ...payload,
+                    title,
+                    classe: document.getElementById("presc-classe").value.trim(),
+                    doenca: document.getElementById("presc-doenca").value.trim(),
+                    posologia: document.getElementById("presc-posologia").value.trim(),
+                    aprazamento: document.getElementById("presc-aprazamento").value.trim(),
+                    contraindicacao: document.getElementById("presc-contraindicacao").value.trim(),
+                    adversos: document.getElementById("presc-adversos").value.trim(),
+                    orientacao: document.getElementById("presc-orientacao").value.trim(),
+                    interacao: document.getElementById("presc-interacao").value.trim()
+                };
+            } else if (tab === "Laudos") {
+                const exame = document.getElementById("laudo-exame").value.trim();
+                const resultado = document.getElementById("laudo-resultado").value.trim();
+                if (!exame || !resultado) return alert("Preencha o exame realizado e o resultado.");
+                payload = {
+                    ...payload,
+                    title: exame,
+                    exame,
+                    resultado,
+                    imageData: currentLaudoImage || ""
+                };
+            } else if (tab === "Evoluções (SOAP)") {
+                const paciente = document.getElementById("soap-paciente").value.trim();
+                const a = document.getElementById("soap-a").value.trim();
+                const s = document.getElementById("soap-s").value.trim();
+                const title = paciente || (a ? `Evolução — ${a.slice(0, 50)}` : (s ? `Evolução — ${s.slice(0, 50)}` : "Evolução SOAP"));
+                payload = {
+                    ...payload,
+                    title,
+                    paciente,
+                    s,
+                    o: document.getElementById("soap-o").value.trim(),
+                    a,
+                    p: document.getElementById("soap-p").value.trim(),
+                    prescricoes: document.getElementById("soap-prescricoes").value.trim(),
+                    exames: document.getElementById("soap-exames").value.trim()
+                };
+            }
 
             const index = notes.findIndex((n) => n.id === id);
             if (index >= 0) {
@@ -681,23 +1114,111 @@
 
             if (currentUser?.uid) {
                 try {
-                    await setDoc(doc(db, "users", currentUser.uid, "notes", id), payload);
+                    await setDoc(doc(db, "users", currentUser.uid, "notes_v2", id), payload);
                 } catch {
-                    // Mantém salvo localmente se sem conexão
+                    // Mantém salvo localmente
                 }
             }
         };
 
+        function fieldBlock(label, value) {
+            if (!value) return "";
+            return `
+                <div class="bg-blush-50/40 border border-blush-100 rounded-xl p-3">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-blush-700 mb-1">${escapeHtml(label)}</div>
+                    <div class="text-sm text-gray-800 whitespace-pre-line">${escapeHtml(value)}</div>
+                </div>
+            `;
+        }
+
         window.openViewModal = (id) => {
             const note = notes.find((n) => n.id === id);
             if (!note) return;
-            const specObj = SPECIALTIES.find((s) => s.id === note.specialty) || { badge: "MED" };
+            const specObj = SPECIALTIES.find((s) => s.id === note.specialty) || { badge: "MED", label: "Medicina" };
 
             document.getElementById("view-badge").textContent = specObj.badge;
             document.getElementById("view-tab").textContent = `${specObj.label} • ${note.tab}`;
             document.getElementById("view-title").textContent = note.title;
-            document.getElementById("view-summary").textContent = note.summary;
-            document.getElementById("view-content").textContent = note.content;
+
+            let bodyHtml = "";
+            if (note.tab === "Roteiros") {
+                bodyHtml =
+                    fieldBlock("CID", note.cid) +
+                    fieldBlock("Pontos Principais", note.pontos) +
+                    fieldBlock("Escalas", note.escalas) +
+                    fieldBlock("O que Não Deixar de Perguntar", note.perguntar) +
+                    fieldBlock("Atualizações", note.atualizacoes);
+            } else if (note.tab === "Prescrições") {
+                bodyHtml =
+                    fieldBlock("Classe Farmacológica", note.classe) +
+                    fieldBlock("Qual Doença / Indicação Usar", note.doenca) +
+                    fieldBlock("Posologia / Dose", note.posologia) +
+                    fieldBlock("Aprazamento / Via", note.aprazamento) +
+                    fieldBlock("Contraindicação", note.contraindicacao) +
+                    fieldBlock("Efeitos Adversos", note.adversos) +
+                    fieldBlock("Orientação", note.orientacao) +
+                    fieldBlock("Interação Medicamentosa", note.interacao);
+            } else if (note.tab === "Laudos") {
+                bodyHtml =
+                    fieldBlock("Exame Realizado", note.exame) +
+                    fieldBlock("Resultado", note.resultado);
+            } else if (note.tab === "Evoluções (SOAP)") {
+                bodyHtml =
+                    fieldBlock("Dados do Paciente", note.paciente) +
+                    fieldBlock("S — Subjetivo", note.s) +
+                    fieldBlock("O — Objetivo", note.o) +
+                    fieldBlock("A — Avaliação", note.a) +
+                    fieldBlock("P — Plano", note.p) +
+                    fieldBlock("Prescrições", note.prescricoes) +
+                    fieldBlock("Exames", note.exames);
+            }
+            document.getElementById("view-body").innerHTML = bodyHtml || `<p class="text-xs text-gray-400">Sem detalhes preenchidos.</p>`;
+
+            const imgWrap = document.getElementById("view-image-wrap");
+            const imgEl = document.getElementById("view-image");
+            if (note.tab === "Laudos" && note.imageData) {
+                imgEl.src = note.imageData;
+                imgWrap.classList.remove("hidden");
+            } else {
+                imgEl.src = "";
+                imgWrap.classList.add("hidden");
+            }
+
+            const kws = note.keywords || [];
+            document.getElementById("view-keywords").innerHTML = kws.length
+                ? kws.map((kw) => `
+                    <button type="button" onclick="filterByKeyword('${escapeJs(kw)}')" class="text-xs bg-blush-100 hover:bg-blush-200 text-blush-800 px-3 py-1 rounded-full font-medium transition">
+                        #${escapeHtml(kw)}
+                    </button>
+                `).join("")
+                : `<span class="text-xs text-gray-400">Nenhuma palavra-chave informada.</span>`;
+
+            const noteKwsLower = kws.map((k) => k.toLowerCase());
+            const connected = notes.filter((other) => {
+                if (other.id === note.id) return false;
+                const otherKws = (other.keywords || []).map((k) => k.toLowerCase());
+                return otherKws.some((k) => noteKwsLower.includes(k));
+            });
+
+            const connWrap = document.getElementById("view-connected-wrap");
+            const connList = document.getElementById("view-connected-list");
+            if (connected.length > 0) {
+                connList.innerHTML = connected.map((c) => {
+                    const cSpec = SPECIALTIES.find((s) => s.id === c.specialty) || { badge: "MED" };
+                    return `
+                        <button type="button" onclick="openViewModal('${c.id}')" class="w-full text-left bg-white hover:bg-blush-50 border border-blush-100 rounded-lg px-3 py-2 flex items-center justify-between gap-2 transition">
+                            <div>
+                                <span class="text-[10px] font-bold text-blush-600 bg-blush-50 px-1.5 py-0.5 rounded mr-1.5">${cSpec.badge}</span>
+                                <span class="text-xs font-semibold text-gray-800">${escapeHtml(c.title)}</span>
+                            </div>
+                            <span class="text-[11px] text-gray-500 shrink-0">${escapeHtml(c.tab)}</span>
+                        </button>
+                    `;
+                }).join("");
+                connWrap.classList.remove("hidden");
+            } else {
+                connWrap.classList.add("hidden");
+            }
 
             document.getElementById("view-edit-btn").onclick = () => openNoteModal(note);
             document.getElementById("view-delete-btn").onclick = () => deleteNote(note.id);
@@ -712,12 +1233,13 @@
         async function deleteNote(id) {
             notes = notes.filter((n) => n.id !== id);
             saveLocalNotes(notes);
+            renderSidebarKeywords();
             renderNotes();
             closeViewModal();
 
             if (currentUser?.uid) {
                 try {
-                    await deleteDoc(doc(db, "users", currentUser.uid, "notes", id));
+                    await deleteDoc(doc(db, "users", currentUser.uid, "notes_v2", id));
                 } catch {
                     // Ignora erro offline
                 }
