@@ -42,7 +42,7 @@
 </head>
 <body class="bg-blush-50 text-gray-800 min-h-screen flex flex-col">
 
-    <!-- Tela de Carregamento / Login -->
+    <!-- Tela de Login -->
     <div id="auth-screen" class="fixed inset-0 bg-blush-50 z-50 flex items-center justify-center p-4">
         <div class="bg-white rounded-2xl shadow-xl p-8 max-w-md w-full border border-blush-100 text-center">
             <div class="mb-4 inline-block p-3 bg-blush-100 rounded-full text-blush-600">
@@ -52,15 +52,39 @@
             <p class="text-xs text-blush-600 font-semibold tracking-wider uppercase mb-6">Por Júlia Cedraz</p>
 
             <div id="login-controls" class="space-y-4">
-                <button onclick="loginWithGoogle()" class="w-full flex items-center justify-center gap-3 bg-white border border-gray-300 text-gray-700 py-3 px-4 rounded-xl hover:bg-gray-50 active:bg-gray-100 transition font-medium shadow-sm">
+                <!-- Login com Google -->
+                <button type="button" onclick="loginWithGoogle()" class="w-full flex items-center justify-center gap-3 bg-white border border-gray-300 text-gray-700 py-3 px-4 rounded-xl hover:bg-gray-50 active:bg-gray-100 transition font-medium shadow-sm">
                     <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/></svg>
                     Entrar com Conta Google
                 </button>
+
+                <div class="flex items-center my-3">
+                    <div class="flex-1 border-t border-gray-200"></div>
+                    <span class="px-3 text-xs text-gray-400 font-medium uppercase">ou</span>
+                    <div class="flex-1 border-t border-gray-200"></div>
+                </div>
+
+                <!-- Formulário de Email e Senha -->
+                <form onsubmit="handleEmailAuth(event)" class="space-y-3 text-left">
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">E-mail</label>
+                        <input type="email" id="auth-email" required placeholder="seuemail@exemplo.com" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-gray-600 mb-1">Senha</label>
+                        <input type="password" id="auth-password" required minlength="6" placeholder="Sua senha secreta" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-blush-500">
+                    </div>
+                    <button type="submit" class="w-full bg-blush-600 hover:bg-blush-700 text-white font-medium py-2.5 rounded-xl transition shadow-sm text-sm">
+                        Entrar / Criar Conta
+                    </button>
+                </form>
             </div>
-            
+
             <div id="loading-msg" class="hidden text-sm text-blush-600 font-medium my-4">
-                <i class="fa-solid fa-spinner fa-spin mr-2"></i> Redirecionando para o login...
+                <i class="fa-solid fa-spinner fa-spin mr-2"></i> Autenticando...
             </div>
+
+            <p id="auth-feedback" class="text-xs text-red-500 mt-3 hidden"></p>
 
             <p class="text-xs text-gray-400 mt-6">Anotações personalizadas, laudos, prescrições e rotinas clínicas.</p>
         </div>
@@ -75,7 +99,7 @@
             <h2 class="serif text-xl font-bold text-gray-800">Caderno Bloqueado</h2>
             <p class="text-xs text-gray-500 mb-4">Insira seu PIN de segurança</p>
             <input type="password" id="pin-input" maxlength="6" placeholder="PIN (ex: 1234)" class="w-full text-center text-xl tracking-widest py-2 border-2 border-blush-200 rounded-lg focus:outline-none focus:border-blush-500 mb-4">
-            <button onclick="unlockApp()" class="w-full bg-blush-600 hover:bg-blush-700 text-white font-medium py-2 rounded-lg transition shadow">Desbloquear</button>
+            <button type="button" onclick="unlockApp()" class="w-full bg-blush-600 hover:bg-blush-700 text-white font-medium py-2 rounded-lg transition shadow">Desbloquear</button>
         </div>
     </div>
 
@@ -94,10 +118,10 @@
                     </div>
                 </div>
                 <div class="flex items-center space-x-3">
-                    <button onclick="lockApp()" class="text-xs bg-blush-50 hover:bg-blush-100 text-blush-700 border border-blush-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 font-medium">
+                    <button type="button" onclick="lockApp()" class="text-xs bg-blush-50 hover:bg-blush-100 text-blush-700 border border-blush-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5 font-medium">
                         <i class="fa-solid fa-lock"></i> Bloquear
                     </button>
-                    <button onclick="logout()" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg transition font-medium">
+                    <button type="button" onclick="logout()" class="text-xs bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg transition font-medium">
                         Sair
                     </button>
                 </div>
@@ -108,21 +132,21 @@
             <aside class="w-64 bg-white rounded-xl shadow-sm border border-blush-100 p-4 flex flex-col h-[calc(100vh-120px)] sticky top-4">
                 <h3 class="text-xs font-bold uppercase tracking-wider text-blush-600 mb-3 px-2">Especialidades</h3>
                 <nav class="flex-1 overflow-y-auto custom-scrollbar space-y-1" id="specialties-nav">
-                    <button class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium bg-blush-50 text-blush-700">Ginecologia & Obstetrícia</button>
-                    <button class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-blush-50">Pediatria</button>
-                    <button class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-blush-50">Clínica Médica</button>
-                    <button class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-blush-50">Cirurgia Geral</button>
-                    <button class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-blush-50">Emergência / Urgência</button>
+                    <button type="button" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium bg-blush-50 text-blush-700">Ginecologia & Obstetrícia</button>
+                    <button type="button" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-blush-50">Pediatria</button>
+                    <button type="button" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-blush-50">Clínica Médica</button>
+                    <button type="button" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-blush-50">Cirurgia Geral</button>
+                    <button type="button" class="w-full text-left px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-blush-50">Emergência / Urgência</button>
                 </nav>
             </aside>
 
             <main class="flex-1 bg-white rounded-xl shadow-sm border border-blush-100 p-6 flex flex-col">
                 <div class="flex items-center justify-between border-b border-gray-100 pb-4 mb-4">
                     <div class="flex space-x-2">
-                        <button class="px-4 py-2 rounded-lg text-sm font-semibold bg-blush-600 text-white shadow-sm">Roteiros</button>
-                        <button class="px-4 py-2 rounded-lg text-sm font-semibold text-gray-600 hover:bg-blush-50">Prescrições</button>
-                        <button class="px-4 py-2 rounded-lg text-sm font-semibold text-gray-600 hover:bg-blush-50">Laudos</button>
-                        <button class="px-4 py-2 rounded-lg text-sm font-semibold text-gray-600 hover:bg-blush-50">Evoluções (SOAP)</button>
+                        <button type="button" class="px-4 py-2 rounded-lg text-sm font-semibold bg-blush-600 text-white shadow-sm">Roteiros</button>
+                        <button type="button" class="px-4 py-2 rounded-lg text-sm font-semibold text-gray-600 hover:bg-blush-50">Prescrições</button>
+                        <button type="button" class="px-4 py-2 rounded-lg text-sm font-semibold text-gray-600 hover:bg-blush-50">Laudos</button>
+                        <button type="button" class="px-4 py-2 rounded-lg text-sm font-semibold text-gray-600 hover:bg-blush-50">Evoluções (SOAP)</button>
                     </div>
                 </div>
 
@@ -137,10 +161,18 @@
         </div>
     </div>
 
-    <!-- Firebase Scripts com Suporte a Redirecionamento -->
+    <!-- Script com Google + Email/Senha -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+        import { 
+            getAuth, 
+            signInWithPopup, 
+            GoogleAuthProvider, 
+            signInWithEmailAndPassword, 
+            createUserWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         import { getFirestore } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -157,21 +189,56 @@
         const db = getFirestore(app);
         const provider = new GoogleAuthProvider();
 
+        function resetLoginUI(message = "") {
+            document.getElementById('login-controls').classList.remove('hidden');
+            document.getElementById('loading-msg').classList.add('hidden');
+            const feedback = document.getElementById('auth-feedback');
+            if (message) {
+                feedback.textContent = message;
+                feedback.classList.remove('hidden');
+            } else {
+                feedback.textContent = "";
+                feedback.classList.add('hidden');
+            }
+        }
+
         window.loginWithGoogle = () => {
+            resetLoginUI("");
             document.getElementById('login-controls').classList.add('hidden');
             document.getElementById('loading-msg').classList.remove('hidden');
-            signInWithRedirect(auth, provider);
+
+            signInWithPopup(auth, provider)
+                .catch((err) => {
+                    resetLoginUI("Erro ao entrar com Google: " + err.message);
+                });
+        };
+
+        window.handleEmailAuth = (e) => {
+            e.preventDefault();
+            const email = document.getElementById('auth-email').value;
+            const password = document.getElementById('auth-password').value;
+
+            resetLoginUI("");
+            document.getElementById('login-controls').classList.add('hidden');
+            document.getElementById('loading-msg').classList.remove('hidden');
+
+            signInWithEmailAndPassword(auth, email, password)
+                .catch((error) => {
+                    if (error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') {
+                        // Se a conta ainda não existir, tenta criar automaticamente
+                        createUserWithEmailAndPassword(auth, email, password)
+                            .catch((createErr) => {
+                                resetLoginUI("Erro ao criar conta/entrar: " + createErr.message);
+                            });
+                    } else {
+                        resetLoginUI("Erro ao autenticar: " + error.message);
+                    }
+                });
         };
 
         window.logout = () => {
             signOut(auth).then(() => location.reload());
         };
-
-        getRedirectResult(auth).catch((error) => {
-            console.error("Erro no retorno do login:", error);
-            document.getElementById('login-controls').classList.remove('hidden');
-            document.getElementById('loading-msg').classList.add('hidden');
-        });
 
         onAuthStateChanged(auth, (user) => {
             if (user) {
@@ -180,15 +247,14 @@
             } else {
                 document.getElementById('auth-screen').classList.remove('hidden');
                 document.getElementById('app-screen').classList.add('hidden');
-                document.getElementById('login-controls').classList.remove('hidden');
-                document.getElementById('loading-msg').classList.add('hidden');
+                resetLoginUI("");
             }
         });
 
         window.lockApp = () => document.getElementById('pin-screen').classList.remove('hidden');
         window.unlockApp = () => {
             const pin = document.getElementById('pin-input').value;
-            if(pin === "1234" || pin.length >= 4) {
+            if (pin === "1234" || pin.length >= 4) {
                 document.getElementById('pin-screen').classList.add('hidden');
             } else {
                 alert("PIN incorreto!");
